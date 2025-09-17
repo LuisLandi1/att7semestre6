@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+import 'dart:math';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Calculadora de Área de Círculo',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: RaioInputScreen(),
+    );
+  }
+}
+
+class RaioInputScreen extends StatefulWidget {
+  const RaioInputScreen({super.key});
+
+  @override
+  State<RaioInputScreen> createState() => _RaioInputScreenState();
+}
+
+class _RaioInputScreenState extends State<RaioInputScreen> {
+  final TextEditingController _raioController = TextEditingController();
+
+  @override
+  void dispose() {
+    _raioController.dispose();
+    super.dispose();
+  }
+
+  void _calcularArea() {
+    final String raioText = _raioController.text;
+    if (raioText.isNotEmpty) {
+      final double raio = double.parse(raioText);
+      final double area = pi * pow(raio, 2);
+      // Navegar para a tela de resultado
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ResultadoScreen(area: area),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Informe o Raio'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            TextField(
+              controller: _raioController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Raio do Círculo',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: _calcularArea,
+              child: const Text('Calcular Área'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ResultadoScreen extends StatelessWidget {
+  final double area;
+
+  const ResultadoScreen({super.key, required this.area});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Resultado'),
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'Área do Círculo:',
+                style: Theme.of(context).textTheme.headline5,
+              ),
+              Text(
+                '${area.toStringAsFixed(2)}',
+                style: Theme.of(context).textTheme.headline4,
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context); 
+                },
+                child: const Text('Voltar'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

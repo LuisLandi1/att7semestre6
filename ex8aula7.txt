@@ -1,0 +1,201 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const NovoTexto());
+}
+
+class NovoTexto extends StatelessWidget {
+  const NovoTexto({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Cadastro de Aluno',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: const CadastroAlunoScreen(),
+    );
+  }
+}
+
+class CadastroAlunoScreen extends StatefulWidget {
+  const CadastroAlunoScreen({super.key});
+
+  @override
+  State<CadastroAlunoScreen> createState() => _CadastroAlunoScreenState();
+}
+
+class _CadastroAlunoScreenState extends State<CadastroAlunoScreen> {
+  final TextEditingController _nomeController = TextEditingController();
+  final TextEditingController _matriculaController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Cadastro de Aluno')),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            TextField(
+              controller: _nomeController,
+              decoration: const InputDecoration(labelText: 'Nome'),
+            ),
+            TextField(
+              controller: _matriculaController,
+              decoration: const InputDecoration(labelText: 'Matrícula'),
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {
+                final nome = _nomeController.text;
+                final matricula = _matriculaController.text;
+
+                if (nome.isNotEmpty && matricula.isNotEmpty) {
+                  // Navegar para a tela de lançamento de notas, passando os dados
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => LancarNotasScreen(
+                        nome: nome,
+                        matricula: matricula,
+                      ),
+                    ),
+                  );
+                } else {
+                  // Exibir uma mensagem de erro caso o nome ou matrícula não estejam preenchidos
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Preencha todos os campos')),
+                  );
+                }
+              },
+              child: const Text('Avançar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class LancarNotasScreen extends StatefulWidget {
+  final String nome;
+  final String matricula;
+
+  const LancarNotasScreen(
+      {super.key, required this.nome, required this.matricula});
+
+  @override
+  State<LancarNotasScreen> createState() => _LancarNotasScreenState();
+}
+
+class _LancarNotasScreenState extends State<LancarNotasScreen> {
+  final TextEditingController _notaController = TextEditingController();
+  final List<double> _notas = [];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Lançar Notas')),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            TextField(
+              controller: _notaController,
+              decoration: const InputDecoration(labelText: 'Digite a Nota'),
+              keyboardType: TextInputType.numberWithOptions(decimal: true),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {
+                final nota = double.tryParse(_notaController.text);
+                if (nota != null && nota >= 0 && nota <= 10) {
+                  setState(() {
+                    _notas.add(nota);
+                  });
+                  _notaController.clear();
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                        content: Text('Digite uma nota válida (0 a 10)')),
+                  );
+                }
+              },
+              child: const Text('Adicionar Nota'),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () {
+                if (_notas.isNotEmpty) {
+                  // Navegar para a tela de visualização de dados
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => VisualizarDadosScreen(
+                        nome: widget.nome,
+                        matricula: widget.matricula,
+                        notas: _notas,
+                      ),
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                        content: Text('Adicione pelo menos uma nota')),
+                  );
+                }
+              },
+              child: const Text('Ver Notas'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class VisualizarDadosScreen extends StatelessWidget {
+  final String nome;
+  final String matricula;
+  final List<double> notas;
+
+  const VisualizarDadosScreen({
+    super.key,
+    required this.nome,
+    required this.matricula,
+    required this.notas,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Visualizar Dados do Aluno')),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Nome: $nome', style: Theme.of(context).textTheme.headline6),
+            Text('Matrícula: $matricula',
+                style: Theme.of(context).textTheme.headline6),
+            const SizedBox(height: 20),
+            const Text('Notas:', style: TextStyle(fontSize: 18)),
+            Expanded(
+              child: ListView.builder(
+                itemCount: notas.length,
+                itemBuilder: (context, index) {
+                  return ListTile(
+                    title: Text('Nota ${index + 1}: ${notas[index]}'),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const NovoTexto());
+}
+
+class NovoTexto extends StatefulWidget {
+  const NovoTexto({super.key});
+
+  @override
+  State<NovoTexto> createState() => _NovoTextoState();
+}
+
+class _NovoTextoState extends State<NovoTexto> {
+  late TextEditingController _controlaDia;
+  late TextEditingController _controlaMes;
+  late TextEditingController _controlaAno;
+
+  @override
+  void initState() {
+    super.initState();
+    _controlaDia = TextEditingController();
+    _controlaMes = TextEditingController();
+    _controlaAno = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _controlaDia.dispose();
+    _controlaMes.dispose();
+    _controlaAno.dispose();
+    super.dispose();
+  }
+
+  void _navegarParaIdade(BuildContext context) {
+    int dia = int.parse(_controlaDia.text);
+    int mes = int.parse(_controlaMes.text);
+    int ano = int.parse(_controlaAno.text);
+
+    DateTime nascimento = DateTime(ano, mes, dia);
+    DateTime hoje = DateTime.now();
+
+    int idade = hoje.year - nascimento.year;
+    if (hoje.month < nascimento.month ||
+        (hoje.month == nascimento.month && hoje.day < nascimento.day)) {
+      idade--;
+    }
+
+    // Navegar para a segunda tela e passar a idade
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => IdadeScreen(idade: idade),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text('Calculadora de Idade'),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _controlaDia,
+                        decoration: const InputDecoration(
+                          labelText: 'Dia',
+                          border: OutlineInputBorder(),
+                        ),
+                        keyboardType: TextInputType.number,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: _controlaMes,
+                        decoration: const InputDecoration(
+                          labelText: 'Mês',
+                          border: OutlineInputBorder(),
+                        ),
+                        keyboardType: TextInputType.number,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: _controlaAno,
+                        decoration: const InputDecoration(
+                          labelText: 'Ano',
+                          border: OutlineInputBorder(),
+                        ),
+                        keyboardType: TextInputType.number,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () => _navegarParaIdade(context),
+                  child: const Text('Calcular Idade'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class IdadeScreen extends StatelessWidget {
+  final int idade;
+
+  const IdadeScreen({super.key, required this.idade});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Sua Idade'),
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Text(
+            'Você tem $idade anos.',
+            style: Theme.of(context).textTheme.headline4,
+          ),
+        ),
+      ),
+    );
+  }
+}
